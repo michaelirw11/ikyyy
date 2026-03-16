@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>A Game for Ikyyy 💙</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS UTAMA & BACKGROUND */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden; /* Mencegah scroll saat tombol NO lari */
+            background: linear-gradient(135deg, #020024 0%, #090979 50%, #00d4ff 100%);
+            font-family: 'Jokerman', times-new-roman;
+            color: pink;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* ANIMASI BINTANG BERGERAK LEMBUT */
+        .stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            opacity: 0;
+            animation: twinkle linear infinite;
+        }
+        @keyframes twinkle {
+            0% { transform: translateY(0) scale(0.5); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-100vh) scale(1.2); opacity: 0; }
+        }
+
+        /* CONTAINER UTAMA */
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 600px;
+            padding: 20px;
+        }
+
+        /* PHASE 1: GAME TANGKAP HATI */
+        #game-phase {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 1s ease;
+            height: 80vh; /* Area main game */
+            position: relative;
+        }
+        .instruction {
+            font-size: 1.9rem;
+            margin-bottom: 30px;
+            font-weight: 600;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            animation: pulse 2s infinite;
+        }
+        /* Hati Biru Dongker (Navy Blue) */
+        #catch-heart {
+            width: 70px;
+            height: 70px;
+            fill: #000080; /* Navy Blue */
+            filter: drop-shadow(0 0 15px rgba(0, 0, 128, 0.9));
+            position: absolute;
+            cursor: pointer;
+            transition: all 0.5s ease-out; /* Animasi gerak hati */
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* PHASE 2: PERTANYAAN */
+        #question-phase {
+            display: none;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.2rem;
+            margin-bottom: 50px;
+            line-height: 1.9;
+            text-shadow: 3px 3px 10px rgba(0,0,0,0.5);
+        }
+        .btn-container {
+            position: relative;
+            height: 250px; /* Space buat tombol NO lari-lari */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 25px;
+        }
+        button {
+            padding: 15px 40px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s ease-out; /* Lebih responsif buat tombol YES membesar */
+            box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+            font-family: 'Poppins', sans-serif;
+            touch-action: manipulation; /* Bagus buat mobile */
+        }
+        #btn-yes {
+            background-color: white;
+            color: #000080; /* Tulisan Navy */
+            z-index: 5;
+        }
+        #btn-yes:hover {
+            background-color: #f0f0f0;
+            transform: scale(1.05);
+        }
+        #btn-no {
+            background-color: #000080; /* Navy Blue */
+            color: white;
+            position: absolute; /* Wajib biar bisa lari */
+            z-index: 10;
+        }
+
+        /* PHASE 3: ENDING ROMANTIS */
+        #ending-phase {
+            display: none;
+            opacity: 0;
+            transition: opacity 1.5s ease;
+        }
+        .photo-frame {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%; /* Foto bulat */
+            border: 8px solid white;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+            object-fit: cover;
+            margin-bottom: 30px;
+            animation: float 4s ease-in-out infinite;
+        }
+        .romantic-text {
+            font-family: 'Times New Roman', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 600;
+            line-height: 1.8;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.4);
+        }
+
+        /* KEYFRAMES UNTUK ANIMASI */
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.08); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="player" style="position:absolute; top:-9999px; left:-9999px;"></div>
+
+    <div class="stars" id="stars"></div>
+
+    <div class="container">
+        
+        <div id="game-phase">
+            <p class="instruction">Catch this if u can ikyyy... 💙</p>
+            <svg id="catch-heart" viewBox="0 0 32 29.6">
+                <path d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,9.5,11.9,16,21.2
+                c6.1-9.3,16-12.1,16-21.2C32,3.8,28.2,0,23.6,0z"/>
+            </svg>
+        </div>
+
+        <div id="question-phase">
+            <h1>Would u like going on a date w me in Medan, kyyy?</h1>
+            <div class="btn-container">
+                <button id="btn-yes">Yes 💙</button>
+                <button id="btn-no">No</button>
+            </div>
+        </div>
+
+        <div id="ending-phase">
+            <img src="https://scontent.fpku1-2.fna.fbcdn.net/v/t1.6435-9/67292458_2412924305611775_5828693464497258496_n.jpg?_nc_cat=110&ccb=1-7&_nc_sid=53a332&_nc_eui2=AeFBwPIr5ZTV6SRKa8CExiBpb2bQcVF3qXxvZtBxUXepfBe-TJwsLgWglY7VzAUI1ewrSWZJ5l6HWzQEcoBjkvlr&_nc_ohc=d--j6mAfS8YQ7kNvwFcu97t&_nc_oc=AdmYkaHb0bQF8upg8RUmSnrxkMoSHKUFte9sJi-SRkbpuWB6TJ9JvLwoBEP_KHAdUOAL6oC34FskenEkDFYJnOzi&_nc_zt=23&_nc_ht=scontent.fpku1-2.fna&_nc_gid=JIjgi2lrjD5JTL2Ah01RkA&_nc_ss=8&oh=00_Afyd7eIcWHAONaDfpa7D7nKTc6QYopdSBu6pTBuRb8uzNQ&oe=69DF6106">
+            <div class="romantic-text">
+                Yeayyy! I knew ur answerrrrr!!!!! 💙<br>
+                Can't wait to see u n make beautiful memories together Kyyy ^_^.<br>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- 1. SETUP YOUTUBE IFRAME API ---
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        var player;
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '0',
+                width: '0',
+                videoId: '79_PDeSgU7E', // ID Lagu Chicago - You're the Inspiration
+                playerVars: {
+                    'autoplay': 0,
+                    'controls': 0,
+                    'loop': 1,
+                    'playlist': '79_PDeSgU7E' // Wajib buat loop
+                }
+            });
+        }
+
+        // --- 2. ANIMASI BINTANG (Background) ---
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 60; i++) {
+            let star = document.createElement('div');
+            star.className = 'star';
+            star.style.width = Math.random() * 3 + 1 + 'px'; // Variasi ukuran 1-4px
+            star.style.height = star.style.width;
+            star.style.left = Math.random() * 100 + 'vw';
+            star.style.top = Math.random() * 100 + 'vh';
+            star.style.animationDuration = Math.random() * 3 + 2 + 's'; // Variasi kecepatan 2-5s
+            star.style.animationDelay = Math.random() * 2 + 's';
+            starsContainer.appendChild(star);
+        }
+
+        // --- 3. LOGIC GAME TANGKAP HATI ---
+        const heart = document.getElementById('catch-heart');
+        const gamePhase = document.getElementById('game-phase');
+        const questionPhase = document.getElementById('question-phase');
+
+        // Fungsi gerak hati random
+        function moveHeartRandomly() {
+            const x = Math.random() * 80 - 40; // Gerak horizontal (-40vw sampai +40vw)
+            const y = Math.random() * 80 - 40; // Gerak vertikal
+            heart.style.transform = `translate(calc(-50% + ${x}vw), calc(-50% + ${y}vh))`;
+        }
+
+        // Hati mulai bergerak random setiap 1.2 detik
+        const heartInterval = setInterval(moveHeartRandomly, 1200);
+
+        // Jika HATI BERHASIL DIKLIK
+        heart.addEventListener('click', () => {
+            clearInterval(heartInterval); // Berhenti gerak
+            
+            // Putar lagu Chicago (YouTube)
+            if (player && player.playVideo) {
+                player.playVideo();
+            }
+
+            // Transisi halus ke Phase 2 (Pertanyaan)
+            gamePhase.style.opacity = '0';
+            setTimeout(() => {
+                gamePhase.style.display = 'none';
+                questionPhase.style.display = 'block';
+                setTimeout(() => {
+                    questionPhase.style.opacity = '1';
+                }, 100);
+            }, 1000);
+        });
+
+        // --- 4. LOGIC TOMBOL YES & NO ---
+        const btnNo = document.getElementById('btn-no');
+        const btnYes = document.getElementById('btn-yes');
+        const endingPhase = document.getElementById('ending-phase');
+        const container = document.querySelector('.btn-container');
+        let yesScale = 1;
+
+        // Fungsi supaya tombol NO lari saat didekati/disentuh
+        function runAway(e) {
+            e.preventDefault(); // Mencegah klik di mobile
+            
+            const containerRect = container.getBoundingClientRect();
+            
+            // Hitung batas maksimum biar nggak keluar container
+            const maxX = containerRect.width - btnNo.offsetWidth;
+            const maxY = containerRect.height - btnNo.offsetHeight;
+            
+            // Random posisi baru (dalam area container)
+            const randomX = Math.floor(Math.random() * maxX) - (maxX / 2);
+            const randomY = Math.floor(Math.random() * maxY) - (maxY / 2);
+
+            btnNo.style.position = 'absolute';
+            btnNo.style.transform = `translate(${randomX}px, ${randomY}px)`;
+
+            // --- Tombol YES MEMBESAR Perlahan ---
+            yesScale += 0.2; // Tambah ukuran 20% setiap No lari
+            btnYes.style.transform = `scale(${yesScale})`;
+        }
+
+        // Event listener buat desktop (mouseover) dan mobile (touchstart)
+        btnNo.addEventListener('mouseover', runAway);
+        btnNo.addEventListener('touchstart', runAway);
+        btnNo.addEventListener('click', (e) => {
+            e.preventDefault(); // Kalau terlanjur keklik di mobile, jangan biarkan berhasil
+            runAway(e);
+        });
+
+        // Jika TOMBOL YES DIKLIK
+        btnYes.addEventListener('click', () => {
+            // Transisi halus ke Phase 3 (Ending)
+            questionPhase.style.opacity = '0';
+            setTimeout(() => {
+                questionPhase.style.display = 'none';
+                endingPhase.style.display = 'block';
+                setTimeout(() => {
+                    endingPhase.style.opacity = '1';
+                }, 100);
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
